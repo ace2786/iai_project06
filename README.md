@@ -23,10 +23,14 @@
 ## 使用
 1. 克隆本项目到您的本地环境
 2. 安装依赖库
-3. 通过运行 `python manage.py runserver` 启动Django项目
-4. 在浏览器中访问 `http://localhost:8000` 查看网页应用
+3. `static`目录下的data文件夹现在是zip文档，clone项目后先解压该文档，确保解压后路径为:`static/data/data`和`static/data/test`
+4. 完成`utils.py`, `train.py`和`views.py`中的`#TODO`代码
+5. 运行`train.py`生成`faiss索引文件`faiss_index_database`并把其拷贝到`static/model`文件夹下
+6. 通过运行 `python manage.py runserver` 启动Django项目
+7. 在浏览器中访问 `http://localhost:8000` 查看网页应用
 
 ## 注意
+- `static`目录下的data文件夹现在是zip文档，clone项目后先解压该文档，确保解压后路径为:`static/data/data`和`static/data/test`
 - 确保项目是基于Python的脚本文件
 - 提前准备好图像数据集，并使用预训练的VGG16模型进行特征提取
 - 使用Faiss库创建索引以加速相似图像查询过程
