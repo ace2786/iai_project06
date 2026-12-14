@@ -28,7 +28,10 @@ def get_model(type='vgg16'):
             # 加载预训练的VGG16模型，不包括顶部的全连接层（include_top=False），因为我们的目标是提取特征，而不是进行分类
             # weights='imagenet' 表示使用在 ImageNet 数据集上预训练的权重，这些权重可以帮助我们更好地提取特征
             # pooling="max" 表示使用最大池化来池化特征图，这可以帮助我们更好地保留特征信息，并且对结果进行大幅度降维
-            _model = #TODO
+            # include_top=False 去掉顶部的全连接分类层，只保留卷积部分用于提取特征
+            # weights="imagenet" 使用在 ImageNet 上预训练的权重
+            # pooling="max" 对最后的特征图做全局最大池化，输出 512 维特征向量
+            _model = VGG16(weights="imagenet", include_top=False, pooling="max")
     return _model  # 返回全局变量
 
 # 获取图像文件列表
@@ -41,12 +44,24 @@ def get_img_files():
 
 # 使用 faiss.read_index(filepath) 获取FAISS索引文件，赋值给 _faiss_index
 def get_faiss_index():
-    #TODO
+    global _faiss_index  # 使用 global 关键字引用全局变量
+    if _faiss_index is None:  # 如果全局变量未初始化
+        # 读取 train.py 生成的 faiss 索引文件（路径来自 settings.FAISS_INDEX）
+        _faiss_index = faiss.read_index(settings.FAISS_INDEX)
+    return _faiss_index  # 返回全局变量
 
 # 用模型 model 提取 img_file 位置图像文件的特征
 def process_image(img_file,model):
-    #TODO
-
+    # 1. 读取图片并缩放到 VGG16 要求的 224x224
+    img = image.load_img(img_file, target_size=(224, 224))
+    # 2. 转成数组 (224, 224, 3)，并增加 batch 维度 -> (1, 224, 224, 3)
+    x = image.img_to_array(img)
+    x = np.expand_dims(x, axis=0)
+    # 3. 按 ImageNet 的均值和方差做预处理（与训练时一致）
+    x = preprocess_input(x)
+    # 4. 用模型提取特征，输出 (1, 512)，展平成 512 维向量
+    feature = model.predict(x, verbose=0)
+    feature = np.asarray(feature).flatten()
     return feature
 
 

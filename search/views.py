@@ -21,14 +21,14 @@ from tensorflow.keras.preprocessing import image
 # 引入 utils 中的模块与函数
 from .utils import process_image, get_img_files, get_faiss_index, get_model
 
-# 加载图像文件列表
-image_files = #TODO
+# 加载图像文件列表（与 train.py 建索引时的顺序一致，所以下标能对应上）
+image_files = get_img_files()
 
-# 加载Faiss索引
-faiss_index = #TODO
+# 加载Faiss索引（读取 train.py 生成的 static/model/faiss_index_database）
+faiss_index = get_faiss_index()
 
-# 加载vgg16模型
-vgg16 = #TODO
+# 加载vgg16模型（用于给上传的图片提取特征）
+vgg16 = get_model("vgg16")
 
 # 定义主函数，处理用户上传图片的请求，并返回相似图片
 def index(request):
@@ -45,13 +45,13 @@ def index(request):
         uploaded_image_url = fs.path(filename)
 
         # 提取图片 uploaded_image_url 的特征, 并把特征放到一个空数组中
-        feature = #TODO
-        X = #TODO
+        feature = process_image(uploaded_image_url, vgg16)  # 512 维特征向量
+        X = np.ascontiguousarray(np.array([feature], dtype="float32"))  # 形状 (1, 512)
 
 
         # 使用Faiss索引进行搜索，返回最相似的11张图片
-        #TODO  # 对X进行标准化X，余弦相似性必备步骤
-        D, I = #TODO
+        faiss.normalize_L2(X)  # 对X进行标准化X，余弦相似性必备步骤
+        D, I = faiss_index.search(X, 11)  # D 为余弦相似度，I 为图像在 image_files 中的下标
 
         similar_images = []
         # 对于搜索结果中的每一张相似图片和相应的相似度
